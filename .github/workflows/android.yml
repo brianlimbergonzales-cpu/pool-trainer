@@ -1,3 +1,4 @@
+
 name: Build Pool Trainer APK
 
 on:
@@ -17,6 +18,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Instalar Gradle
+        run: |
+          curl -L https://services.gradle.org/distributions/gradle-8.11.1-bin.zip -o gradle.zip
+          unzip -q gradle.zip
+          echo "$PWD/gradle-8.11.1/bin" >> "$GITHUB_PATH"
+
       - name: Extraer proyecto
         run: |
           mkdir source
@@ -24,15 +31,11 @@ jobs:
           ROOT="$(find source -name settings.gradle.kts -printf '%h\n' | head -n 1)"
           echo "PROJECT_ROOT=$ROOT" >> "$GITHUB_ENV"
 
-      - name: Dar permisos a Gradle
-        run: chmod +x "$PROJECT_ROOT/gradlew"
-
       - name: Compilar APK
-        run: cd "$PROJECT_ROOT" && ./gradlew assembleDebug
+        run: cd "$PROJECT_ROOT" && gradle assembleDebug
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
           name: Pool-Trainer-APK
           path: ${{ env.PROJECT_ROOT }}/app/build/outputs/apk/debug/app-debug.apk
-          
