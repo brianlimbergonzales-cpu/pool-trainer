@@ -1,0 +1,38 @@
+name: Build Pool Trainer APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Instalar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extraer proyecto
+        run: |
+          mkdir source
+          unzip -q pool-trainer-android.zip -d source
+          ROOT="$(find source -name settings.gradle.kts -printf '%h\n' | head -n 1)"
+          echo "PROJECT_ROOT=$ROOT" >> "$GITHUB_ENV"
+
+      - name: Dar permisos a Gradle
+        run: chmod +x "$PROJECT_ROOT/gradlew"
+
+      - name: Compilar APK
+        run: cd "$PROJECT_ROOT" && ./gradlew assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pool-Trainer-APK
+          path: ${{ env.PROJECT_ROOT }}/app/build/outputs/apk/debug/app-debug.apk
+          
